@@ -225,7 +225,7 @@ Verification is `npm run build` + manual testing. When in doubt, build.
 - Legacy `peak_conditions` still dual-written — deprecation timeline in `src/lib/server/conditions.ts`
 - Open-Meteo free tier is non-commercial — need commercial key for production with paid subscriptions
 - Weather webhook cron not yet configured — see `docs/ben.md`. `/health/weather` answers 503 while forecasts are missing or old
-- 43 routes have no trailhead position: the old ones were wrong and were cleared. Check a new one against the ground elevation before adding it
+- 13 routes have no trailhead position: the old ones didn't match the listed trailhead elevation and were cleared, and no Forest Service or USGS position could be confirmed. Check a new one against the ground elevation before adding it
 
 ## Email (Sparrow)
 

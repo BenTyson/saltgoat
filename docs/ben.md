@@ -70,11 +70,16 @@ Set these in Railway (and locally in `.env` for dev):
 
 ## Weather Webhook
 
-The weather data pipeline runs at `POST /api/webhooks/weather` (or `GET` with `?secret=` for manual trigger).
+The weather data pipeline runs at `POST /api/webhooks/weather`.
 
 - [x] `WEBHOOK_SECRET` set in Railway env vars
-- [x] `peak_forecasts` table migrated and populated
-- [ ] Set up cron service (Railway cron or cron-job.org) to hit `POST https://saltgoat.co/api/webhooks/weather` with header `x-webhook-secret: <WEBHOOK_SECRET>` at 06:00, 12:00, 18:00, 00:00 UTC (00:00, 06:00, 12:00, 18:00 MT)
+- [ ] Set up the scheduled job in Railway. It needs no code, just curl:
+  1. In the SaltGoat project: **New → Docker Image**, image `curlimages/curl`, name it `weather-cron`.
+  2. **Variables:** add `WEBHOOK_SECRET` as a reference to the web service's value.
+  3. **Settings → Start Command:** `sh -c 'curl --fail-with-body --silent --show-error --max-time 600 -X POST -H "x-webhook-secret: $WEBHOOK_SECRET" https://saltgoat.co/api/webhooks/weather'`
+  4. **Settings → Cron Schedule:** `0 0,6,12,18 * * *` (UTC). **Restart Policy:** Never.
+  5. Run it once by hand and check that https://saltgoat.co/health/weather says `"ok":true`.
+- [ ] Point an uptime monitor at `https://saltgoat.co/health/weather`. It answers 503 when forecasts are more than 13 hours old, so it also catches a job that never runs. A run that fails emails hello@saltgoat.co by itself.
 - [ ] Upgrade to Open-Meteo commercial API key (~10 EUR/month) — required for commercial use with paid subscriptions
 
 ## 3D Route Viewer (MapTiler)
@@ -82,7 +87,7 @@ The weather data pipeline runs at `POST /api/webhooks/weather` (or `GET` with `?
 - [x] Sign up at [maptiler.com](https://www.maptiler.com/) and get a free API key
 - [x] Set `PUBLIC_MAPTILER_API_KEY` in `.env` (local) and Railway env vars
 - [x] Set `EXPO_PUBLIC_MAPTILER_API_KEY` in `mobile/.env` (same key)
-- [x] Test GPX imported for Quandary Peak - East Ridge (synthetic, 57 points)
+- [x] ~~Test GPX imported for Quandary Peak - East Ridge (synthetic, 57 points)~~ Removed from the live site: it was a made-up line
 - [ ] Source real GPX files from CalTopo for priority routes (see `docs/gpx-import-guide.md`)
 - [ ] Run `node scripts/import-gpx.mjs data/gpx/` to populate `routes.trail_geometry` for remaining routes
 - [ ] Upgrade to MapTiler paid plan if traffic exceeds 100K tiles/month free tier

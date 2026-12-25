@@ -312,3 +312,18 @@ function formatInsightDate(dateStr: string, dayIndex: number): string {
   const d = new Date(dateStr + 'T12:00:00');
   return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
+
+/** Updates run every 6 hours, so this allows for one missed run. */
+export const FORECAST_STALE_HOURS = 13;
+
+export function forecastAgeHours(fetchedAt: string): number {
+  return (Date.now() - new Date(fetchedAt).getTime()) / (1000 * 60 * 60);
+}
+
+/** A warning to show with an old forecast, or null when it is recent enough. */
+export function staleForecastWarning(fetchedAt: string): string | null {
+  const hours = forecastAgeHours(fetchedAt);
+  if (hours < FORECAST_STALE_HOURS) return null;
+  const age = hours < 48 ? `${Math.floor(hours)} hours` : `${Math.floor(hours / 24)} days`;
+  return `This forecast is ${age} old. Mountain weather changes fast, so check a current forecast before you go.`;
+}

@@ -3,6 +3,7 @@
   import { weatherCodeToDescription, degreesToCardinal } from '$lib/utils/weather';
   import WeatherIcon from './WeatherIcon.svelte';
   import HikerInsights from './HikerInsights.svelte';
+  import StaleForecastWarning from './StaleForecastWarning.svelte';
 
   interface Props {
     forecast: ForecastResponse;
@@ -49,6 +50,8 @@
       <h2 class="heading-section text-slate-900 dark:text-white">Summit Weather</h2>
       <div class="rule-line"></div>
     </div>
+
+    <StaleForecastWarning fetchedAt={forecast.fetched_at} class="mb-4" />
 
     <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 overflow-hidden">
       <!-- Current conditions -->

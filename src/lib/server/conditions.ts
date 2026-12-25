@@ -10,6 +10,11 @@ export type PeakForecastInsert = TablesInsert<'peak_forecasts'>;
 // Re-export weather utilities for convenience
 export { weatherCodeToDescription, weatherCodeToIcon, degreesToCardinal } from '$lib/utils/weather';
 
+// Forecast days are Colorado days. In UTC, "today" flips over in the early evening.
+function coloradoDate(date: Date = new Date()): string {
+  return date.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+}
+
 interface OpenMeteoResponse {
   current: {
     temperature_2m: number;
@@ -165,7 +170,7 @@ export async function getConditionsForPeak(
   supabase: SupabaseClient<Database>,
   peakId: string
 ): Promise<PeakConditions[]> {
-  const today = new Date().toISOString().split('T')[0];
+  const today = coloradoDate();
 
   const { data, error } = await supabase
     .from('peak_conditions')
@@ -571,9 +576,7 @@ export function periodsToLegacyForecast(periods: PeriodData[]): ForecastDay[] {
 export async function cleanStaleForecasts(
   supabase: SupabaseClient<Database>
 ): Promise<void> {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const cutoff = yesterday.toISOString().split('T')[0];
+  const cutoff = coloradoDate(new Date(Date.now() - 24 * 60 * 60 * 1000));
 
   const { error } = await supabase
     .from('peak_forecasts')
@@ -665,7 +668,7 @@ export async function getForecastForPeak(
   peakId: string,
   peak: { name: string; slug: string; elevation: number }
 ): Promise<ForecastResponse | null> {
-  const today = new Date().toISOString().split('T')[0];
+  const today = coloradoDate();
 
   const { data: rows, error } = await supabase
     .from('peak_forecasts')
@@ -690,10 +693,16 @@ export async function getForecastForPeak(
 
   const insights = generateHikerInsights(bands);
 
+  // Report the oldest row's age, so one failed update can't hide behind a fresh one.
+  const oldestFetch = rows.reduce(
+    (oldest, row) => (row.fetched_at && row.fetched_at < oldest ? row.fetched_at : oldest),
+    new Date().toISOString()
+  );
+
   return {
     peak: { name: peak.name, slug: peak.slug, elevation: peak.elevation },
     bands,
     insights,
-    fetched_at: rows[0].fetched_at ?? new Date().toISOString()
+    fetched_at: oldestFetch
   };
 }

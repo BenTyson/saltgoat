@@ -6,6 +6,7 @@
   import Container from '$lib/components/ui/Container.svelte';
   import Badge from '$lib/components/ui/Badge.svelte';
   import PeakHero from '$lib/components/peak/PeakHero.svelte';
+  import AccessNotice from '$lib/components/peak/AccessNotice.svelte';
   import StatsBar from '$lib/components/peak/StatsBar.svelte';
   import QuickFacts from '$lib/components/peak/QuickFacts.svelte';
   import RouteCard from '$lib/components/route/RouteCard.svelte';
@@ -219,7 +220,7 @@
 
   // SEO meta values
   const ogDescription = $derived(`${peak.name} is Colorado's #${peak.rank} highest peak at ${peak.elevation.toLocaleString()} feet. ${peak.description?.slice(0, 100) || ''}`);
-  const ogImage = $derived(peak.hero_image_url || `https://saltgoat.co/images/peaks/${peak.slug}.jpg`);
+  const ogImage = $derived(new URL(peak.hero_image_url || '/icons/og-image.png', 'https://saltgoat.co').href);
   const canonicalUrl = $derived(`https://saltgoat.co/peaks/${peak.slug}`);
 </script>
 
@@ -292,6 +293,8 @@
 <PeakHero {peak} />
 
 <Container class="relative -mt-20 pb-12">
+  <AccessNotice peakSlug={peak.slug} class="mb-4 shadow-card-elevated" />
+
   <!-- Peak Header Card -->
   <div
     class="

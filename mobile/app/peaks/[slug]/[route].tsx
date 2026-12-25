@@ -9,6 +9,7 @@ import { usePurchases } from '@/lib/purchases/PurchasesProvider';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ClassBadge } from '@/components/ui/ClassBadge';
+import { AccessNotice } from '@/components/peaks/AccessNotice';
 import { TerrainViewer3D } from '@/components/map/TerrainViewer3D';
 import type { RouteDetailResponse } from '@/lib/types/api';
 
@@ -74,6 +75,8 @@ export default function RouteDetailScreen() {
           headerTransparent: false,
         }}
       />
+
+      <AccessNotice peakSlug={peak.slug} style={{ margin: 12 }} />
 
       {viewMode === '3D' ? (
         <View style={{ flex: 1 }}>

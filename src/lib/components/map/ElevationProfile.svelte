@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { getCumulativeDistances } from '$lib/utils/geo';
+  import { getCumulativeDistances, metersToFeet } from '$lib/utils/geo';
 
   interface Props {
-    coordinates: [number, number, number][]; // [lon, lat, elevation]
+    coordinates: [number, number, number][]; // [lon, lat, elevation in meters]
     difficultyClass?: number;
     hoveredIndex?: number | null;
     onHover?: (index: number | null) => void;
@@ -47,7 +47,7 @@
   $effect(() => {
     if (coordinates.length > 0) {
       distances = getCumulativeDistances(coordinates);
-      elevations = coordinates.map((c) => c[2]);
+      elevations = coordinates.map((c) => metersToFeet(c[2]));
       minElevation = Math.min(...elevations);
       maxElevation = Math.max(...elevations);
       totalDistance = distances[distances.length - 1] || 0;

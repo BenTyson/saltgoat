@@ -73,3 +73,8 @@ export function calculateTotalDistance(
   const miles = totalMeters / 1609.344;
   return Math.round(miles * 10) / 10;
 }
+
+/** Trail geometry stores elevations in meters; everything on screen is in feet. */
+export function metersToFeet(meters: number): number {
+  return Math.round(meters * 3.28084);
+}

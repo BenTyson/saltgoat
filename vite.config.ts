@@ -7,6 +7,10 @@ export default defineConfig({
     sveltekit(),
     SvelteKitPWA({
       registerType: 'autoUpdate',
+      // SvelteKit builds with relative paths. Without these, pages below the root
+      // look for sw.js in their own folder and get a 404.
+      base: '/',
+      buildBase: '/',
       manifest: {
         name: 'SaltGoat',
         short_name: 'SaltGoat',

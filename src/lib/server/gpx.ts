@@ -5,11 +5,11 @@ import { logger } from '$lib/server/logger';
  */
 
 import { gpx } from '@tmcw/togeojson';
-import { DOMParser } from 'xmldom';
+import { DOMParser } from '@xmldom/xmldom';
 
 export interface TrailGeometry {
   type: 'LineString';
-  coordinates: [number, number, number][]; // [lon, lat, elevation]
+  coordinates: [number, number, number][]; // [lon, lat, elevation in meters]
   properties: {
     elevationGain: number;
     elevationLoss: number;
@@ -119,7 +119,7 @@ export function calculateElevationStats(
   let maxElevation = coords[0][2];
 
   // Use smoothing to filter out GPS noise
-  const SMOOTHING_THRESHOLD = 10; // feet - ignore changes smaller than this
+  const SMOOTHING_THRESHOLD = 10; // meters - ignore changes smaller than this
   let lastSignificantElevation = coords[0][2];
 
   for (let i = 1; i < coords.length; i++) {

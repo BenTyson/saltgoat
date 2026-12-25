@@ -14,7 +14,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { gpx } from '@tmcw/togeojson';
-import { DOMParser } from 'xmldom';
+import { DOMParser } from '@xmldom/xmldom';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, basename } from 'path';
 
@@ -60,11 +60,11 @@ function parseGPX(gpxContent) {
     return null;
   }
 
-  // Ensure elevation exists and convert to feet
+  // Ensure elevation exists. Stored in meters, like src/lib/server/gpx.ts
   const coordsWithElevation = coords.map(c => [
     c[0],  // lon
     c[1],  // lat
-    Math.round((c[2] ?? 0) * 3.28084)  // elevation in feet (convert from meters)
+    c[2] ?? 0  // elevation in meters
   ]);
 
   const stats = calculateElevationStats(coordsWithElevation);
@@ -89,7 +89,7 @@ function calculateElevationStats(coords) {
   let minElevation = coords[0][2];
   let maxElevation = coords[0][2];
 
-  const SMOOTHING_THRESHOLD = 10; // feet
+  const SMOOTHING_THRESHOLD = 10; // meters
   let lastSignificantElevation = coords[0][2];
 
   for (let i = 1; i < coords.length; i++) {
@@ -384,7 +384,7 @@ async function importGPXFile(filepath) {
   console.log(`  ✅ Imported successfully!`);
   console.log(`     Points: ${validation.pointCount}`);
   console.log(`     Distance: ${validation.gpxDistance}mi`);
-  console.log(`     Elevation: +${geometry.properties.elevationGain}' / -${geometry.properties.elevationLoss}'`);
+  console.log(`     Elevation: +${geometry.properties.elevationGain} m / -${geometry.properties.elevationLoss} m`);
 
   return true;
 }

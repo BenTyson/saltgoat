@@ -5,7 +5,7 @@
 (`20260420000000`, `20260420000002`, `20260421000000`). It is in git history
 permanently, so it must be treated as **burned** and rotated.
 
-**Fix:** migration `PLACEHOLDER_TIMESTAMP_rotate_signup_webhook_secret.sql`
+**Fix:** migration `20261225100200_signup_webhook_secret_from_vault.sql`
 rewrites the trigger function to read the secret from **Supabase Vault**
 (secret name: `signup_webhook_secret`) at call time. After this runbook,
 rotation is dashboard-only — no SQL edits, no git commits, no schema deploys.
@@ -83,12 +83,9 @@ its *value* — zero mismatch window.
    (Or Dashboard → Project Settings → Vault → New secret, name exactly
    `signup_webhook_secret`.)
 
-2. **Rename and apply the migration:**
+2. **Apply the migration** (deploy the web app from the same pull request first):
 
    ```bash
-   cd /Users/bendiana/Bentropy/saltgoat
-   mv supabase/migrations/PLACEHOLDER_TIMESTAMP_rotate_signup_webhook_secret.sql \
-      supabase/migrations/$(date -u +%Y%m%d%H%M%S)_rotate_signup_webhook_secret.sql
    supabase db push
    ```
 
@@ -208,7 +205,7 @@ From now on, rotating is two steps, no git, no migrations:
 - [ ] Supabase CLI installed, logged in, linked to `seywnbufuewbiwoouwkk`
 - [ ] No duplicate dashboard Database Webhook on `profiles` INSERT
 - [ ] Vault secret `signup_webhook_secret` exists (`select name from vault.secrets;`)
-- [ ] Migration renamed from `PLACEHOLDER_TIMESTAMP_...` and applied (`supabase db push` clean)
+- [ ] Migrations applied (`supabase db push` clean)
 - [ ] `select prosecdef, proconfig from pg_proc where proname = 'notify_user_signup';` → `prosecdef = t`, `proconfig = {search_path=""}`
 - [ ] Function source contains NO literal secret: `select prosrc from pg_proc where proname = 'notify_user_signup';` → references `vault.decrypted_secrets`, no hex string
 - [ ] Test signup → welcome email received → Listmonk shows the subscriber

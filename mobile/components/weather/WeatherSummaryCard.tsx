@@ -2,6 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { colors } from '@/lib/theme/colors';
 import { WeatherIcon } from './WeatherIcon';
+import { StaleForecastWarning } from './StaleForecastWarning';
 import {
   weatherCodeToDescription,
   degreesToCardinal,
@@ -50,6 +51,8 @@ export function WeatherSummaryCard({ forecast, isPro, onViewFull, onUpgrade }: W
 
   return (
     <View style={{ gap: 12 }}>
+      <StaleForecastWarning fetchedAt={forecast.fetched_at} />
+
       {/* Current conditions */}
       <View
         style={{

@@ -13,6 +13,7 @@ import { ElevationBandSelector, type ElevationBand } from '@/components/weather/
 import { WeatherSummaryText } from '@/components/weather/WeatherSummaryText';
 import { HikerInsightsPanel } from '@/components/weather/HikerInsightsPanel';
 import { WeatherHero } from '@/components/weather/WeatherHero';
+import { StaleForecastWarning } from '@/components/weather/StaleForecastWarning';
 import { ForecastGrid } from '@/components/weather/ForecastGrid';
 import { SymbolView } from 'expo-symbols';
 import type { ForecastResponse } from '@/lib/types/api';
@@ -262,6 +263,7 @@ export default function WeatherScreen() {
         </View>
 
         <StaleDataIndicator cachedAt={cachedAt} />
+        <StaleForecastWarning fetchedAt={forecast.fetched_at} />
 
         {/* Elevation Band Selector */}
         <ElevationBandSelector

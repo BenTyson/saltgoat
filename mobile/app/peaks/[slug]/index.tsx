@@ -13,6 +13,7 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { StaleDataIndicator } from '@/components/ui/StaleDataIndicator';
 import { ClassBadge } from '@/components/ui/ClassBadge';
 import { StarRating } from '@/components/ui/StarRating';
+import { AccessNotice } from '@/components/peaks/AccessNotice';
 import { RouteCard } from '@/components/peaks/RouteCard';
 import { ReviewCard } from '@/components/peaks/ReviewCard';
 import { TrailReportCard } from '@/components/peaks/TrailReportCard';
@@ -159,6 +160,8 @@ export default function PeakDetailScreen() {
 				)}
 
 				<View style={{ padding: 20 }}>
+					<AccessNotice peakSlug={peak.slug} style={{ marginBottom: 16 }} />
+
 					{/* Peak Info Header */}
 					<View style={{ marginBottom: 16 }}>
 						<Text

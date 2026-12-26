@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
   import ContentSection from '$lib/components/learn/ContentSection.svelte';
@@ -22,7 +23,7 @@
     name="description"
     content="What to wear, what to pack, and how to prepare for climbing Colorado 14ers. Layering systems, gear lists, and preparation tips."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -30,7 +31,7 @@
       { "@type": "ListItem", "position": 2, "name": "Learn", "item": "https://saltgoat.co/learn" },
       { "@type": "ListItem", "position": 3, "name": "Gear & Preparation", "item": "https://saltgoat.co/learn/gear" }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero

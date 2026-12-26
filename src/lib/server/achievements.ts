@@ -1,4 +1,5 @@
 import { logger } from '$lib/server/logger';
+import { createSupabaseServiceClient } from '$lib/server/supabase';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Tables } from '$lib/types/database';
 import {
@@ -182,14 +183,21 @@ export async function checkAndAwardAchievements(
     }
   }
 
-  // Insert new achievements
+  // Insert new achievements. People can't write this table themselves, or they
+  // could award their own badges, so this goes through the service role.
   if (newlyEarned.length > 0) {
-    const { error } = await supabase.from('user_achievements').insert(
-      newlyEarned.map((id) => ({
-        user_id: userId,
-        achievement_id: id
-      }))
-    );
+    let error: unknown;
+    try {
+      ({ error } = await createSupabaseServiceClient()
+        .from('user_achievements')
+        .upsert(
+          newlyEarned.map((id) => ({ user_id: userId, achievement_id: id })),
+          { onConflict: 'user_id,achievement_id', ignoreDuplicates: true }
+        ));
+    } catch (e) {
+      // Service key missing. Logging the summit or review still succeeds.
+      error = e;
+    }
 
     if (error) {
       logger.error('Error awarding achievements', { error: error });

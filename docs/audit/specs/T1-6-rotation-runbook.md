@@ -5,7 +5,7 @@
 (`20260420000000`, `20260420000002`, `20260421000000`). It is in git history
 permanently, so it must be treated as **burned** and rotated.
 
-**Fix:** migration `PLACEHOLDER_TIMESTAMP_rotate_signup_webhook_secret.sql`
+**Fix:** migration `20261225100200_signup_webhook_secret_from_vault.sql`
 rewrites the trigger function to read the secret from **Supabase Vault**
 (secret name: `signup_webhook_secret`) at call time. After this runbook,
 rotation is dashboard-only — no SQL edits, no git commits, no schema deploys.
@@ -31,6 +31,21 @@ window short; a lost welcome email is annoying, not fatal.
 `net.http_post` is **async** (queued, sent by a background worker), so it adds
 no latency to signup. The mechanism was never the problem; the secret's
 location was.
+
+---
+
+## Recommended order: replace the secret first
+
+Welcome emails pause between steps 1 and 3. Signups keep working.
+
+1. Generate a new secret (`openssl rand -hex 24`), set it as
+   `SUPABASE_WEBHOOK_SECRET` in Railway, and wait for the redeploy. This needs
+   no code or database change, so it can happen today.
+2. When the web app from the same pull request is live, save the **new** value
+   in Vault with the Phase 1 step 1 SQL.
+3. Run `supabase db push`, then the Phase 3 checks. Skip Phase 2.
+
+Phases 1 and 2 below are the alternative that keeps welcome emails flowing.
 
 ---
 
@@ -83,12 +98,9 @@ its *value* — zero mismatch window.
    (Or Dashboard → Project Settings → Vault → New secret, name exactly
    `signup_webhook_secret`.)
 
-2. **Rename and apply the migration:**
+2. **Apply the migration** (deploy the web app from the same pull request first):
 
    ```bash
-   cd /Users/bendiana/Bentropy/saltgoat
-   mv supabase/migrations/PLACEHOLDER_TIMESTAMP_rotate_signup_webhook_secret.sql \
-      supabase/migrations/$(date -u +%Y%m%d%H%M%S)_rotate_signup_webhook_secret.sql
    supabase db push
    ```
 
@@ -208,7 +220,7 @@ From now on, rotating is two steps, no git, no migrations:
 - [ ] Supabase CLI installed, logged in, linked to `seywnbufuewbiwoouwkk`
 - [ ] No duplicate dashboard Database Webhook on `profiles` INSERT
 - [ ] Vault secret `signup_webhook_secret` exists (`select name from vault.secrets;`)
-- [ ] Migration renamed from `PLACEHOLDER_TIMESTAMP_...` and applied (`supabase db push` clean)
+- [ ] Migrations applied (`supabase db push` clean)
 - [ ] `select prosecdef, proconfig from pg_proc where proname = 'notify_user_signup';` → `prosecdef = t`, `proconfig = {search_path=""}`
 - [ ] Function source contains NO literal secret: `select prosrc from pg_proc where proname = 'notify_user_signup';` → references `vault.decrypted_secrets`, no hex string
 - [ ] Test signup → welcome email received → Listmonk shows the subscriber

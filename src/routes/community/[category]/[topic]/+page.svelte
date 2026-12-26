@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import ForumBreadcrumb from '$lib/components/forum/ForumBreadcrumb.svelte';
   import TopicDetailComponent from '$lib/components/forum/TopicDetail.svelte';
@@ -94,7 +95,7 @@
   <meta name="twitter:title" content={topic.title} />
   <meta name="twitter:description" content={ogDescription} />
 
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "DiscussionForumPosting",
     "headline": topic.title,
@@ -107,7 +108,7 @@
       { "@type": "InteractionCounter", "interactionType": "https://schema.org/ViewAction", "userInteractionCount": topic.view_count }
     ],
     "url": canonicalUrl
-  })}</script>`}
+  })}
 </svelte:head>
 
 <div class="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800">

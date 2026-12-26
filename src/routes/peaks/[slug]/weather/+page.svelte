@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import type { ElevationBandForecast } from '$lib/types/database';
   import Container from '$lib/components/ui/Container.svelte';
   import ElevationBandSelector from '$lib/components/weather/ElevationBandSelector.svelte';
   import WeatherSummaryText from '$lib/components/weather/WeatherSummaryText.svelte';
   import HikerInsights from '$lib/components/weather/HikerInsights.svelte';
   import WeatherHero from '$lib/components/weather/WeatherHero.svelte';
+  import StaleForecastWarning from '$lib/components/weather/StaleForecastWarning.svelte';
   import { onMount } from 'svelte';
 
   let ForecastTable: typeof import('$lib/components/weather/ForecastTable.svelte').default | null = $state(null);
@@ -72,7 +74,7 @@
 
   const jsonLd = $derived(
     forecast && activeBand
-      ? JSON.stringify({
+      ? jsonLdScript({
           '@context': 'https://schema.org',
           '@type': 'WebPage',
           name: pageTitle,
@@ -125,7 +127,7 @@
   <meta name="twitter:title" content="{pageTitle} | SaltGoat" />
   <meta name="twitter:description" content={pageDescription} />
   {#if jsonLd}
-    {@html `<script type="application/ld+json">${jsonLd}</script>`}
+    {@html jsonLd}
   {/if}
 </svelte:head>
 
@@ -154,6 +156,8 @@
   </div>
 
   {#if forecast && activeBand}
+    <StaleForecastWarning fetchedAt={forecast.fetched_at} class="mb-6" />
+
     <!-- Elevation Band Selector (Pro only) -->
     <div class="animate-fade-in-up relative" style="animation-delay: 100ms">
       {#if !userIsPro}
@@ -290,8 +294,15 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
         </svg>
       </div>
-      <p class="text-slate-600 dark:text-slate-400">No forecast data available yet.</p>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Weather data is updated several times daily.</p>
+      <p class="text-slate-600 dark:text-slate-400">There is no forecast for {peak.name} right now.</p>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-500">Check the
+        <a
+          href="https://forecast.weather.gov/MapClick.php?lat={peak.latitude}&lon={peak.longitude}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline">National Weather Service forecast</a
+        > instead.
+      </p>
     </div>
   {/if}
 

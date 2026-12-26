@@ -182,7 +182,8 @@ export async function reorderImages(
   await Promise.all(updates);
 }
 
-// Flag an image — increments flag_count and auto-flags at threshold
+// Report a photo. The handle_photo_flag database trigger counts reports and
+// hides the photo at three.
 export async function flagImage(
   supabase: SupabaseClient<Database>,
   imageId: string,
@@ -207,26 +208,6 @@ export async function flagImage(
     }
     throw flagError;
   }
-
-  // Increment flag_count on the image
-  const { data: image } = await supabase
-    .from('peak_images')
-    .select('flag_count')
-    .eq('id', imageId)
-    .single();
-
-  const newCount = (image?.flag_count ?? 0) + 1;
-  const updates: Record<string, unknown> = { flag_count: newCount };
-
-  // Auto-flag at 3 reports
-  if (newCount >= 3) {
-    updates.status = 'flagged';
-  }
-
-  await supabase
-    .from('peak_images')
-    .update(updates)
-    .eq('id', imageId);
 }
 
 export type FlaggedImage = PeakImage & {

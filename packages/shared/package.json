@@ -7,6 +7,7 @@
     "./types/database": "./src/types/database.ts",
     "./types/helpers": "./src/types/helpers.ts",
     "./data/achievements": "./src/data/achievements.ts",
+    "./data/accessNotices": "./src/data/accessNotices.ts",
     "./data/ranges": "./src/data/ranges.ts",
     "./data/categories": "./src/data/categories.ts",
     "./utils/geo": "./src/utils/geo.ts",

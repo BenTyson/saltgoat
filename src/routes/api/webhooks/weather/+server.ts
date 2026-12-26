@@ -1,5 +1,5 @@
-// Weather data pipeline — triggered by external cron (Railway / cron-job.org)
-// Schedule: 4x daily at 00:00, 06:00, 12:00, 18:00 Mountain Time (06:00, 12:00, 18:00, 00:00 UTC)
+// Weather data pipeline, triggered by a Railway cron service (setup: docs/ben.md)
+// Schedule: 00:00, 06:00, 12:00 and 18:00 UTC (6 hours ahead of Colorado in summer, 7 in winter)
 // Fetches 3 elevation bands x 58 peaks = 174 Open-Meteo calls per run (~696/day)
 // Rate limiting: 2 peaks concurrent, bands fetched sequentially, 1.5s between batches (~60s total)
 
@@ -9,6 +9,7 @@ import { createSupabaseServiceClient } from '$lib/server/supabase';
 import { safeSecretEqual } from '$lib/server/security';
 import { rateLimit, clientKey, tooManyRequests } from '$lib/server/rateLimit';
 import { logger } from '$lib/server/logger';
+import { sendRaw } from '$lib/server/sparrow';
 import {
   fetchWeatherForPeak,
   upsertConditions,
@@ -20,6 +21,22 @@ import {
   computeElevationBands
 } from '$lib/server/conditions';
 const CONCURRENCY = 2;
+
+// A run counts as failed when more than this share of peaks got no new forecast.
+const MAX_FAILED_SHARE = 0.1;
+
+async function alertFailure(summary: string): Promise<void> {
+  try {
+    await sendRaw({
+      to: 'hello@saltgoat.co',
+      from: 'hello@saltgoat.co',
+      subject: 'SaltGoat weather update failed',
+      html: `<p>${summary}</p><p>Details are in the Railway logs for the web service. Search for "weather webhook".</p>`
+    });
+  } catch (error) {
+    logger.error('weather failure email not sent', { error });
+  }
+}
 
 interface PeakWithTrailhead {
   id: string;
@@ -180,6 +197,8 @@ export const POST: RequestHandler = async (event) => {
     await cleanStaleForecasts(supabase);
 
     const duration = Date.now() - startTime;
+    const failedPeaks = peaksWithTrailhead.length - v2Success;
+    const runFailed = failedPeaks > peaksWithTrailhead.length * MAX_FAILED_SHARE;
     // One structured line per cron run so weather-pipeline health is grep-able.
     logger.info('weather webhook run complete', {
       v2Success,
@@ -188,6 +207,12 @@ export const POST: RequestHandler = async (event) => {
       peakCount: peaksWithTrailhead.length,
       durationMs: duration
     });
+    if (runFailed) {
+      logger.error('weather webhook run failed', { failedPeaks, errorDetails: errors.slice(0, 5) });
+      await alertFailure(
+        `${failedPeaks} of ${peaksWithTrailhead.length} peaks did not get a new forecast.`
+      );
+    }
 
     return new Response(
       JSON.stringify({
@@ -199,12 +224,13 @@ export const POST: RequestHandler = async (event) => {
         duration: `${duration}ms`
       }),
       {
-        status: errorCount === peaks.length ? 500 : 200,
+        status: runFailed ? 500 : 200,
         headers: { 'Content-Type': 'application/json' }
       }
     );
   } catch (error) {
     logger.error('weather webhook error', { error });
+    await alertFailure('The update stopped before any forecasts were saved.');
     return new Response(
       JSON.stringify({
         success: false,
@@ -216,27 +242,4 @@ export const POST: RequestHandler = async (event) => {
       }
     );
   }
-};
-
-// Support GET for manual testing
-export const GET: RequestHandler = async (event) => {
-  const { url } = event;
-
-  const secret = url.searchParams.get('secret');
-  const webhookSecret = env.WEBHOOK_SECRET;
-
-  // R-H1 fix: see POST above — rate-limit only failed auth attempts.
-  if (!webhookSecret || !safeSecretEqual(secret, webhookSecret)) {
-    const limit = rateLimit('webhook', clientKey(event));
-    if (!limit.allowed) return tooManyRequests(limit);
-    return new Response('Unauthorized', { status: 401 });
-  }
-
-  // safeSecretEqual guarantees `secret` is a non-null string past the guard above.
-  const request = new Request(url, {
-    method: 'POST',
-    headers: { 'x-webhook-secret': secret as string }
-  });
-
-  return POST({ request, url } as Parameters<RequestHandler>[0]);
 };

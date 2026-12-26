@@ -1,6 +1,7 @@
 <script lang="ts">
   import Container from '$lib/components/ui/Container.svelte';
   import Badge from '$lib/components/ui/Badge.svelte';
+  import AccessNotice from '$lib/components/peak/AccessNotice.svelte';
   import StatsBar from '$lib/components/peak/StatsBar.svelte';
   import TrailMapSection from '$lib/components/map/TrailMapSection.svelte';
   import ParkingCard from '$lib/components/parking/ParkingCard.svelte';
@@ -109,6 +110,8 @@
     <span class="mx-2">›</span>
     <span class="text-slate-700 dark:text-slate-200">{route.name}</span>
   </nav>
+
+  <AccessNotice peakSlug={peak.slug} class="mb-6" />
 
   <!-- Route Header Card -->
   <div

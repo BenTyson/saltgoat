@@ -3,6 +3,7 @@
   import type { ForecastResponse } from '$lib/types/database';
   import GpxUploader from '$lib/components/trail/GpxUploader.svelte';
   import ViewModeToggle from './ViewModeToggle.svelte';
+  import { metersToFeet } from '$lib/utils/geo';
   import { isWebGLSupported } from '$lib/utils/webgl';
   import { page } from '$app/stores';
   import { fade } from 'svelte/transition';
@@ -280,21 +281,21 @@
                   <div>
                     <div class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Gain</div>
                     <div class="text-lg font-bold text-slate-900 dark:text-white">
-                      {(activeGeometry.properties.elevationGain || route.elevation_gain_ft).toLocaleString()}'
+                      {(activeGeometry.properties.elevationGain ? metersToFeet(activeGeometry.properties.elevationGain) : route.elevation_gain_ft).toLocaleString()}'
                     </div>
                   </div>
                   <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
                   <div>
                     <div class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Max</div>
                     <div class="text-lg font-bold text-slate-900 dark:text-white">
-                      {activeGeometry.properties.maxElevation.toLocaleString()}'
+                      {metersToFeet(activeGeometry.properties.maxElevation).toLocaleString()}'
                     </div>
                   </div>
                   <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
                   <div>
                     <div class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Min</div>
                     <div class="text-lg font-bold text-slate-900 dark:text-white">
-                      {activeGeometry.properties.minElevation.toLocaleString()}'
+                      {metersToFeet(activeGeometry.properties.minElevation).toLocaleString()}'
                     </div>
                   </div>
                 </div>

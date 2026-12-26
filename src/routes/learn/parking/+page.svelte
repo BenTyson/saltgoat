@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
   import ContentSection from '$lib/components/learn/ContentSection.svelte';
@@ -22,7 +23,7 @@
     name="description"
     content="A complete guide to trailhead parking at Colorado 14ers. Timing strategies, permit requirements, shuttle options, and what to do when the lot is full."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -30,7 +31,7 @@
       { "@type": "ListItem", "position": 2, "name": "Learn", "item": "https://saltgoat.co/learn" },
       { "@type": "ListItem", "position": 3, "name": "Trailhead Parking", "item": "https://saltgoat.co/learn/parking" }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero

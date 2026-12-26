@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import type { ElevationBandForecast } from '$lib/types/database';
   import Container from '$lib/components/ui/Container.svelte';
   import ElevationBandSelector from '$lib/components/weather/ElevationBandSelector.svelte';
@@ -73,7 +74,7 @@
 
   const jsonLd = $derived(
     forecast && activeBand
-      ? JSON.stringify({
+      ? jsonLdScript({
           '@context': 'https://schema.org',
           '@type': 'WebPage',
           name: pageTitle,
@@ -126,7 +127,7 @@
   <meta name="twitter:title" content="{pageTitle} | SaltGoat" />
   <meta name="twitter:description" content={pageDescription} />
   {#if jsonLd}
-    {@html `<script type="application/ld+json">${jsonLd}</script>`}
+    {@html jsonLd}
   {/if}
 </svelte:head>
 

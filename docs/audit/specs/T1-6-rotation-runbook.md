@@ -34,6 +34,21 @@ location was.
 
 ---
 
+## Recommended order: replace the secret first
+
+Welcome emails pause between steps 1 and 3. Signups keep working.
+
+1. Generate a new secret (`openssl rand -hex 24`), set it as
+   `SUPABASE_WEBHOOK_SECRET` in Railway, and wait for the redeploy. This needs
+   no code or database change, so it can happen today.
+2. When the web app from the same pull request is live, save the **new** value
+   in Vault with the Phase 1 step 1 SQL.
+3. Run `supabase db push`, then the Phase 3 checks. Skip Phase 2.
+
+Phases 1 and 2 below are the alternative that keeps welcome emails flowing.
+
+---
+
 ## Phase 0 — Prerequisites & preflight
 
 The Supabase CLI is **not installed on this machine**. Install and link first:

@@ -1,5 +1,7 @@
 # SaltGoat Fable Audit — Command Hub
 
+> A July 2026 snapshot, kept for its evidence. It is no longer the working plan: recheck anything here against the code.
+
 **Owner:** orchestrated from the Claude Code "command hub" session (Opus 4.8).
 **Purpose:** a structured, multi-session audit + execution plan to get SaltGoat launch-ready and set up to grow.
 **Created:** 2026-07-13 · **Scope:** Web app only (mobile deferred to a follow-up pass).

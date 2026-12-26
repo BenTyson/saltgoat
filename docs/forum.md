@@ -1,5 +1,7 @@
 # Community Forum
 
+> The April 2026 spec. All of it is built, and the code has moved on since: server code is now in `src/lib/server/forum/`. Where they differ, the code is right.
+
 Modern discussion platform for the SaltGoat community. Not a traditional forum — card-based, identity-rich, peak-integrated, beautiful on every screen.
 
 ## Architecture

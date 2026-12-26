@@ -1,5 +1,7 @@
 # 3D Route Viewer — Implementation Plan
 
+> An older plan, partly built (`src/lib/components/map/TerrainViewer3D.svelte`). It needs real trail lines first, and its look predates the redesign.
+
 ## Context
 
 14ers.com has a 3D route flythrough built on Cesium.js + jQuery — functional but dated and clunky. SaltGoat will build a modern, owned equivalent using **MapLibre GL JS** (open-source) + **MapTiler** (free-tier terrain/satellite tiles). The goal is a cinematic 3D terrain viewer that's a genuine competitive differentiator — something that makes people share the page.

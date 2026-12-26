@@ -25,12 +25,12 @@ Read these when the work touches them. Update one in the same pull request when 
 ## What the code won't tell you
 
 - **This repository is public.** Keep secrets, open security holes and business plans out of code, docs, commits and pull requests.
-- **Live services:** `npm run dev` with Ben's `.env` talks to the live database. Only Ben deploys (`railway up -d`) and applies migrations (`supabase db push`), so a pull request that needs either says so, in order.
+- **Live services:** `npm run dev` with Ben's `.env` talks to the live database. Every push to `main` deploys the site through Railway. Migrations don't run with it: only Ben applies them (`supabase db push`). So merged code must also work on the database as it was before the migration, and the pull request says what Ben has to run.
 - **Climbers rely on the facts.** Never invent or estimate a trailhead, distance, elevation, closure or trail line. Name the source, and leave a value empty when you can't confirm one.
 - **Data licensing:** Forest Service trails and USGS elevation are public domain. COTREX, 14ers.com GPX files and Lists of John need permission first. Open-Meteo's free tier is non-commercial.
 - **The mobile app has never been in a store**, so `/api/v1/` has no old clients to protect yet. Until it ships, change both sides together.
 - **Forecasts** are written by a scheduled POST to `/api/webhooks/weather`. `/health/weather` answers 503 when they are missing or old.
-- **14 routes have no trailhead position on purpose:** nobody could confirm one. Before adding one, check it against the ground elevation, and check that the route's gain is at least the climb from trailhead to summit.
+- **12 routes have no trailhead position on purpose:** nobody could confirm one. Before adding one, check it against the ground elevation, and check that the route's gain is at least the climb from trailhead to summit.
 - `peak_conditions` is the old weather table, still written beside `peak_forecasts`. Build on `peak_forecasts`.
 - The "58 peaks" count is hardcoded in many places. 13ers come later, so don't add more of them.
 - `docs/audit/` is a July 2026 snapshot. Recheck anything in it against the code.

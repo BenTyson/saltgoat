@@ -1,4 +1,4 @@
--- Put back trailhead positions for 30 of the 43 routes cleared in
+-- Put back trailhead positions for 29 of the 43 routes cleared in
 -- 20261225100300_remove_wrong_facts.sql. Each one comes from public domain
 -- Forest Service or USGS data (looked up 2026-12-25), is within 100 ft of the
 -- route's listed trailhead elevation, and agrees with a second source.
@@ -25,7 +25,6 @@ FROM public.peaks p, (VALUES
     ('huron-peak', 'northwest-slopes', 38.95980, -106.46067), -- Forest Service, start of North Huron Trail #1452
     ('mt-bross', 'east-slopes', 39.32867, -106.12871), -- Forest Service, Kite Lake Campground (same parking area)
     ('mt-cameron', 'via-lincoln', 39.32867, -106.12871), -- Forest Service, Kite Lake Campground (same parking area)
-    ('pikes-peak', 'northwest-slopes', 38.85579, -104.93390), -- Forest Service, start of Barr Trail #620
     ('challenger-point', 'north-slopes', 37.98895, -105.66262), -- USGS, Willow Lake trailhead
     ('kit-carson-peak', 'via-challenger', 37.98895, -105.66262), -- USGS, Willow Lake trailhead
     ('el-diente-peak', 'south-slopes', 37.79688, -108.03872), -- Forest Service, start of Kilpacker Trail #203

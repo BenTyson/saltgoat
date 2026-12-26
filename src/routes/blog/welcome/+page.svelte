@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
 </script>
@@ -9,15 +10,15 @@
     name="description"
     content="Introducing SaltGoat: a free app for tracking your Colorado 14er summits, reading reviews, checking conditions, and connecting with fellow hikers."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Welcome to SaltGoat",
     "datePublished": "2026-03-08",
     "author": { "@type": "Organization", "name": "SaltGoat" },
     "publisher": { "@type": "Organization", "name": "SaltGoat", "url": "https://saltgoat.co" }
-  })}</script>`}
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  })}
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -25,7 +26,7 @@
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://saltgoat.co/blog" },
       { "@type": "ListItem", "position": 3, "name": "Welcome to SaltGoat", "item": "https://saltgoat.co/blog/welcome" }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero

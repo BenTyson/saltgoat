@@ -17,4 +17,5 @@ When Ben approves a direction, replace this section with its rules: color, type,
 - Never show a made-up mountain, trail line or elevation chart.
 - Light and dark both work, and so does a phone in bright sun.
 - Text has enough contrast, every control works by keyboard, and touch targets are at least 44px.
-- Words are plain and dry. No hype.
+- Warm, fun and inviting to everyone, beginners included. It is a community, not a technical report.
+- Words sound like a friendly person who climbs. No clever taglines, no hype, nothing that reads like a bot wrote it.

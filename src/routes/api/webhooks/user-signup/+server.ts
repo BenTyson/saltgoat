@@ -6,6 +6,7 @@ import { subscribe, sendRaw } from '$lib/server/sparrow';
 import { safeBearerEqual } from '$lib/server/security';
 import { rateLimit, clientKey, tooManyRequests } from '$lib/server/rateLimit';
 import { logger } from '$lib/server/logger';
+import { escapeHtml } from '$lib/utils/html';
 
 interface WebhookPayload {
 	type: 'INSERT' | 'UPDATE' | 'DELETE';
@@ -48,7 +49,6 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	const userId = payload.record.id as string;
-	const displayName = (payload.record.display_name as string) || undefined;
 
 	try {
 		const supabase = createSupabaseServiceClient();
@@ -56,6 +56,14 @@ export const POST: RequestHandler = async (event) => {
 			data: { user }
 		} = await supabase.auth.admin.getUserById(userId);
 		if (!user?.email) return json({ received: true });
+
+		// Take the name from the database, not from the request.
+		const { data: profile } = await supabase
+			.from('profiles')
+			.select('display_name')
+			.eq('id', userId)
+			.maybeSingle();
+		const displayName = profile?.display_name ?? undefined;
 
 		await Promise.allSettled([
 			subscribe(user.email, displayName),
@@ -74,7 +82,7 @@ export const POST: RequestHandler = async (event) => {
 };
 
 function welcomeHtml(name?: string): string {
-	const greeting = name ? `Hey ${name}` : 'Welcome';
+	const greeting = name ? `Hey ${escapeHtml(name)}` : 'Welcome';
 	return `<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:560px;margin:0 auto;padding:48px 32px;color:#0f172a;background:#ffffff;">
   <p style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#64748b;margin:0 0 32px;">SaltGoat</p>
   <h1 style="font-size:26px;font-weight:700;margin:0 0 20px;line-height:1.25;">${greeting} &mdash; you&rsquo;re in.</h1>

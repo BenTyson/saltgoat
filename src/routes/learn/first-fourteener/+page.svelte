@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
   import ContentSection from '$lib/components/learn/ContentSection.svelte';
@@ -29,7 +30,7 @@
     name="description"
     content="A complete guide to climbing your first Colorado 14er. What to expect, when to go, and an interactive quiz to find the perfect peak for you."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -37,7 +38,7 @@
       { "@type": "ListItem", "position": 2, "name": "Learn", "item": "https://saltgoat.co/learn" },
       { "@type": "ListItem", "position": 3, "name": "Your First 14er", "item": "https://saltgoat.co/learn/first-fourteener" }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero

@@ -13,6 +13,7 @@ The best site dedicated to Colorado's 14ers: plan a climb, log it, and hear from
 
 ## Principles
 
+- **Everyone is welcome.** It should feel fun and friendly to a first-timer as much as to someone finishing the list.
 - **Right before pretty.** People act on these pages at 14,000 feet. An empty field is better than a guess.
 - **Say what to do, not only the number.** "Start by 5" helps more than a wind speed.
 - **Every feature works for one person.** A new visitor must get value before there is a crowd.

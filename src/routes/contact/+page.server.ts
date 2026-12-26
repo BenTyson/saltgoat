@@ -4,6 +4,7 @@ import { sendRaw } from '$lib/server/sparrow';
 import { createSupabaseServiceClient } from '$lib/server/supabase';
 import { rateLimit, clientKey } from '$lib/server/rateLimit';
 import { logger } from '$lib/server/logger';
+import { escapeHtml } from '$lib/utils/html';
 
 export const load: PageServerLoad = async ({ url }) => {
 	return { sent: url.searchParams.get('sent') === 'true' };
@@ -71,12 +72,10 @@ function contactHtml(params: {
 	message: string;
 }): string {
 	const { name, email, subject, message } = params;
-	const safeMessage = message
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/\n/g, '<br>');
-	const from = name ? `${name} &lt;${email}&gt;` : email;
+	const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
+	const from = name
+		? `${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;`
+		: escapeHtml(email);
 
 	return `<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:560px;margin:0 auto;padding:32px;color:#0f172a;background:#ffffff;">
   <h2 style="font-size:18px;font-weight:700;margin:0 0 24px;">New contact message</h2>
@@ -87,7 +86,7 @@ function contactHtml(params: {
     </tr>
     <tr>
       <td style="padding:8px 12px 8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;vertical-align:top;">Subject</td>
-      <td style="padding:8px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;">${subject}</td>
+      <td style="padding:8px 0;border-bottom:1px solid #e2e8f0;color:#0f172a;">${escapeHtml(subject)}</td>
     </tr>
   </table>
   <div style="font-size:15px;line-height:1.65;color:#334155;">${safeMessage}</div>

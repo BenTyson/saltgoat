@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
   import ContentSection from '$lib/components/learn/ContentSection.svelte';
@@ -110,7 +111,7 @@
     name="description"
     content="Frequently asked questions about climbing Colorado's 58 fourteeners. Getting started, safety, gear, and tracking your progress."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -118,8 +119,8 @@
       { "@type": "ListItem", "position": 2, "name": "Learn", "item": "https://saltgoat.co/learn" },
       { "@type": "ListItem", "position": 3, "name": "FAQ", "item": "https://saltgoat.co/learn/faq" }
     ]
-  })}</script>`}
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  })}
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": allQuestions.map(q => ({
@@ -130,7 +131,7 @@
         "text": q.answer
       }
     }))
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero

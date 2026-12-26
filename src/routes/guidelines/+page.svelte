@@ -1,18 +1,19 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
 </script>
 
 <svelte:head>
   <title>Community Guidelines | SaltGoat</title>
   <meta name="description" content="Community guidelines for photos, reviews, and trail reports on SaltGoat." />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://saltgoat.co/" },
       { "@type": "ListItem", "position": 2, "name": "Community Guidelines", "item": "https://saltgoat.co/guidelines" }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <Container class="py-12 max-w-3xl">

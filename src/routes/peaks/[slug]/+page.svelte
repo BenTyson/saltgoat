@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import { invalidateAll } from '$app/navigation';
   import { enhance } from '$app/forms';
   import { browser } from '$app/environment';
@@ -244,7 +245,7 @@
   <meta name="twitter:image" content={ogImage} />
 
   <!-- Structured Data (JSON-LD) -->
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -286,7 +287,7 @@
         ]
       }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <!-- Hero Image -->

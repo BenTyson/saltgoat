@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import PeakCard from '$lib/components/peak/PeakCard.svelte';
   import ActivityFeed from '$lib/components/profile/ActivityFeed.svelte';
@@ -39,8 +40,7 @@
     content="Beautiful, mobile-first guide to all 58 Colorado fourteeners. Stats at a glance, conditions reports, and everything you need to summit."
   />
   <link rel="canonical" href="https://saltgoat.co" />
-  {@html `<script type="application/ld+json">
-    {
+  {@html jsonLdScript({
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "SaltGoat",
@@ -51,8 +51,7 @@
         "target": "https://saltgoat.co/peaks?q={search_term_string}",
         "query-input": "required name=search_term_string"
       }
-    }
-  </script>`}
+    })}
 </svelte:head>
 
 <!-- Hero Section -->

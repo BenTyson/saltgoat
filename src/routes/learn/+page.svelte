@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jsonLdScript } from '$lib/utils/html';
   import Container from '$lib/components/ui/Container.svelte';
   import LearnHero from '$lib/components/learn/LearnHero.svelte';
   import TopicCard from '$lib/components/learn/TopicCard.svelte';
@@ -10,7 +11,7 @@
     name="description"
     content="Everything you need to summit your first Colorado 14er. Guides on safety, gear, planning, and finding the right peak for you."
   />
-  {@html `<script type="application/ld+json">${JSON.stringify({
+  {@html jsonLdScript({
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
@@ -47,7 +48,7 @@
         }
       }
     ]
-  })}</script>`}
+  })}
 </svelte:head>
 
 <LearnHero
